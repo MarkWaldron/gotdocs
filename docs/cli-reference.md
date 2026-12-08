@@ -9,7 +9,7 @@ covers:
 owners: ["@mark"]
 tags: [cli, reference, json, agent-interface]
 status: current
-updated: 2026-10-04
+updated: 2026-12-08
 verified_at: 2385222
 ---
 
@@ -464,7 +464,8 @@ is used instead, so `new` never produces a file that fails `lint`.
 
 | Type | Written to | Status enum |
 | --- | --- | --- |
-| `doc` | `docs/<id>.md` | `current` \| `draft` \| `deprecated` |
+| `feature` | `features/<id>.md` | `current` \| `draft` \| `deprecated` |
+| `doc` | `docs/<id>.md` | same |
 | `runbook` | `runbooks/<id>.md` | same |
 | `onboarding` | `onboarding/<id>.md` | same |
 | `dependency` | `dependencies/<id>.md` | same |

@@ -2,7 +2,7 @@
 id: replace-me-runbook-id
 title: "Runbook: Replace Me — Observable Symptom"
 type: runbook
-summary: "What is on fire and what this runbook resolves, in one sentence. Name the symptom an on-call sees, not the internal cause. Max 200 chars."
+summary: "What is broken, as the customer or the alert describes it, and what this runbook resolves. Name the symptom, not the internal cause. Max 200 chars."
 covers:
   - path/to/code/**
 owners: ["@your-handle"]
@@ -16,28 +16,63 @@ verified_at: 0000000
 
 <!--
   Delete this comment block when you fill the template in.
-  A runbook is written for 3am, for someone who did not build this, possibly an agent.
+  This runbook has two halves for two readers.
+  - Part 1 is for support: plain language, no shell access assumed, things they can check
+    in the product or admin tools, what to tell the customer, and when to hand off.
+  - Part 2 is for the on-call engineer, possibly at 3am, possibly an agent: literal
+    copy-pasteable commands, what good and bad output look like.
   Rules:
-  - Title it by the SYMPTOM (what the pager says), not the cause.
-  - Every check and every fix is a literal, copy-pasteable command. No "check the logs".
-  - Say what the good output looks like AND what the bad output looks like.
-  - Mark anything destructive or irreversible in bold, with the blast radius.
+  - Title it by the SYMPTOM (what the customer reports or the pager says), not the cause.
   - One runbook per symptom. If you are writing "or, if instead...", split the file.
+  - Mark anything destructive or irreversible in bold, with the blast radius.
+  - Unknowns are marked "TODO(confirm):" with the question, never guessed.
 -->
 
-## Symptom
+# Part 1 — For support
 
-What you observe from outside. The alert name, the error string, the graph shape, the
-customer report. Quote the literal text where you can.
+## What the customer reports
 
-- Alert: `AlertNameHere`
-- Error: `literal error message as it appears in logs`
-- Dashboard: which panel, what it looks like when this is happening
+How the problem looks from outside, in the customer's words. Quote on-screen text and error
+messages exactly.
+
+- "The customer says ..."
+- On screen: `the exact message they see`
+
+## Check first
+
+Things support can check without engineering, in order. Stop at the first one that explains it.
+
+1. **Is this expected behavior?** Compare with Limits in `features/replace-me.md`.
+   If it matches a documented limit, it is not a bug: use the reply below.
+2. **Is the feature available to this customer?** Plan, role, setting or rollout.
+3. **Is it one customer or many?** Check the status page and recent tickets for the same
+   message.
+
+## What to tell the customer
+
+- If it is expected behavior: a short, plain explanation and any workaround.
+- If it is a problem we are fixing: what to say while engineering looks, without promising
+  a time.
+
+## When to escalate to engineering
+
+Escalate when any of these are true:
+
+- More than one customer reports it, or one customer cannot work at all
+- Data looks wrong, missing or visible to the wrong person
+- The checks above do not explain it
+
+Include in the escalation: the customer or account id, the exact message, when it started,
+and which checks above you ran with their results.
+
+- Escalation channel: `#your-channel`
+- Owning team: `@your-team`
+
+# Part 2 — For on-call engineers
 
 ## Confirm it is this
 
-Fast checks that distinguish this problem from things that look like it. Run these before
-doing anything else.
+Fast checks that distinguish this problem from things that look like it.
 
 ```sh
 # 1. the one command that proves it
@@ -49,8 +84,6 @@ replace-me --check
 
 ## Impact
 
-Who is affected and how badly, so you can decide whether to page others or wait.
-
 - User-visible effect:
 - Data loss / correctness risk: yes / no — explain
 - Severity guidance: when to escalate immediately vs. handle in hours
@@ -58,21 +91,20 @@ Who is affected and how badly, so you can decide whether to page others or wait.
 
 ## Investigate
 
-Ordered checks. Stop as soon as one identifies the cause and jump to the matching
-remediation. Each step: the command, what good looks like, what bad looks like.
+Ordered checks. Stop as soon as one identifies the cause and jump to the matching remediation.
+Each step: the command, what good looks like, what bad looks like.
 
-1. **Is the service up and serving?**
-   ```sh
-   replace-me status
-   ```
-   Good: `ok`. Bad: non-zero exit or `unreachable` → go to Remediate → "Service is down".
-
-2. **Recent deploy or config change?**
+1. **Recent deploy or config change?**
    ```sh
    git log --oneline -10 -- path/to/code
    ```
-   Good: nothing in the incident window. Bad: a change landed just before onset → go to
-   Remediate → "Roll back".
+   Good: nothing in the incident window. Bad: a change landed just before onset → Roll back.
+
+2. **Feature flag or setting changed?**
+   ```sh
+   replace-me flags get replace-me-flag
+   ```
+   Bad: flipped in the incident window → Turn the feature off.
 
 3. **Dependency healthy?**
    ```sh
@@ -80,28 +112,15 @@ remediation. Each step: the command, what good looks like, what bad looks like.
    ```
    Bad: timeouts → this is the dependency's incident; see `dependencies/replace-me.md`.
 
-4. **Resource exhaustion (connections, memory, disk, quota)?**
-   ```sh
-   replace-me metrics --resource
-   ```
-   Bad: at or near limit → go to Remediate → "Relieve pressure".
-
-5. **Backlog or stuck work?**
-   ```sh
-   replace-me queue-depth
-   ```
-   Bad: depth growing monotonically → go to Remediate → "Drain the backlog".
-
 ## Remediate
 
-One subsection per cause found above. Fastest safe mitigation first; the real fix can wait
-for daylight.
+One subsection per cause found above. Fastest safe mitigation first.
 
-### Service is down
+### Turn the feature off
 ```sh
-replace-me restart
+replace-me flags set replace-me-flag off
 ```
-Expected effect and how long it takes. Note anything in-flight that is lost.
+Expected effect, and what customers see while it is off.
 
 ### Roll back
 ```sh
@@ -109,46 +128,19 @@ replace-me deploy --to <previous-sha>
 ```
 **Destructive/irreversible?** State it here with the blast radius.
 
-### Relieve pressure
-```sh
-replace-me scale --replicas +2
-```
-Temporary. Note the follow-up ticket this requires.
-
-### Drain the backlog
-```sh
-replace-me drain --batch 100
-```
-Note rate limits and what happens if you run it twice (must be idempotent, or say so).
-
-## Escalate
-
-When mitigation does not work, or before you do anything irreversible.
-
-- Escalate if: the mitigation has not moved the symptom within N minutes, or impact is
-  data correctness, or it needs a credential you do not have.
-- Owner / on-call: `@your-handle`, `@your-team`
-- Channel: `#your-channel`
-- Vendor support path and account/plan tier, if applicable
-- Say what to hand over: the checks already run and their output
-
 ## Verify resolved
 
-Do not close the incident on a hunch.
-
 ```sh
-replace-me status
-replace-me metrics --resource
+replace-me --check
 ```
 
-- The alert clears and stays clear for N minutes.
-- The specific metric returns to its normal range (state the range).
-- No new errors matching the symptom string.
-- Backlog drained to zero / normal depth.
+- The symptom is gone and stays gone for N minutes.
+- No new errors matching the message above.
+- Tell support so they can reply to waiting customers.
 - File a follow-up if you applied a temporary mitigation.
 
 ## Related
 
+- `features/replace-me.md` — what the feature does and its documented limits
 - `docs/replace-me.md` — how the component actually works
-- `dependencies/replace-me.md` — the dependency this often turns out to be
 - `runbooks/replace-me-adjacent.md` — the runbook this is easily confused with

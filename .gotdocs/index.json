@@ -1,14 +1,15 @@
 {
   "version": 1,
-  "generated_at_sha": "2385222",
+  "generated_at_sha": "a8f5ab2",
   "roots": [
+    "features",
     "docs",
     "runbooks",
     "onboarding",
     "dependencies",
     "decisions"
   ],
-  "doc_count": 25,
+  "doc_count": 26,
   "docs": [
     {
       "id": "0001-docs-live-in-the-repo",
@@ -307,7 +308,7 @@
       "path": "docs/agent-workflow.md",
       "type": "doc",
       "title": "Agent Workflow — How Claude Uses Gotdocs",
-      "summary": "The index-first pattern a coding agent follows — read INDEX.md, open only relevant docs, use impacted and check --json, and the four skills that do the writing.",
+      "summary": "The index-first pattern a coding agent follows — read INDEX.md, open only relevant docs, use impacted and check --json, and the five skills that do the writing.",
       "status": "current",
       "covers": [
         ".claude/skills/**",
@@ -323,8 +324,34 @@
         "tokens",
         "workflow"
       ],
-      "updated": "2026-08-15",
+      "updated": "2026-12-08",
       "verified_at": "24024f5"
+    },
+    {
+      "id": "auto-drafting",
+      "path": "docs/auto-drafting.md",
+      "type": "doc",
+      "title": "Auto-Drafted Feature Docs and Runbooks",
+      "summary": "How a merged pull request becomes a docs pull request - the gotdocs-draft workflow, the skill Claude follows, the feature and runbook templates, setup, and what keeps it safe.",
+      "status": "current",
+      "covers": [
+        ".github/workflows/gotdocs-draft.yml",
+        ".claude/skills/gotdocs-draft/**",
+        ".gotdocs/templates/feature.md",
+        ".gotdocs/templates/runbook.md"
+      ],
+      "owners": [
+        "@mark"
+      ],
+      "tags": [
+        "drafting",
+        "ci",
+        "claude",
+        "features",
+        "runbooks"
+      ],
+      "updated": "2026-12-08",
+      "verified_at": "0000000"
     },
     {
       "id": "cli-reference",
@@ -346,7 +373,7 @@
         "json",
         "agent-interface"
       ],
-      "updated": "2026-10-04",
+      "updated": "2026-12-08",
       "verified_at": "2385222"
     },
     {
@@ -465,7 +492,7 @@
         "globs",
         "yaml"
       ],
-      "updated": "2026-08-15",
+      "updated": "2026-12-08",
       "verified_at": "3d8b6cd"
     },
     {
@@ -489,7 +516,7 @@
         "ci",
         "rollout"
       ],
-      "updated": "2026-10-04",
+      "updated": "2026-12-08",
       "verified_at": "3d8b6cd"
     },
     {
@@ -511,7 +538,7 @@
         "cli",
         "internals"
       ],
-      "updated": "2026-10-04",
+      "updated": "2026-12-08",
       "verified_at": "c173369"
     },
     {
@@ -557,7 +584,7 @@
         "onboarding",
         "orientation"
       ],
-      "updated": "2026-10-04",
+      "updated": "2026-12-08",
       "verified_at": "f15341a"
     },
     {
@@ -605,7 +632,7 @@
         "migration",
         "rollout"
       ],
-      "updated": "2026-10-04",
+      "updated": "2026-12-08",
       "verified_at": "c173369"
     },
     {

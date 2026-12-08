@@ -9,7 +9,7 @@ covers:
 owners: ["@mark"]
 tags: [onboarding, orientation]
 status: current
-updated: 2026-10-04
+updated: 2026-12-08
 verified_at: f15341a
 ---
 
@@ -96,7 +96,7 @@ Then, when you need them:
 - [docs/publishing.md](../docs/publishing.md) — portability rules and
   `gotdocs export`, when you want the docs on a site.
 - [docs/agent-workflow.md](../docs/agent-workflow.md) — how Claude is meant to use
-  this, the four skills, and why the index-first pattern exists.
+  this, the five skills, and why the index-first pattern exists.
 - [onboarding/local-setup.md](local-setup.md) — clone, install, run the tests,
   watch the hook fire. Do this before your first commit.
 - [runbooks/](../runbooks/) — read the titles now so you recognize them later.
@@ -133,13 +133,14 @@ tools/gotdocs/               the CLI (stdlib only)
   INDEX.md                   GENERATED, committed: the file agents read first
   debt.jsonl                 GENERATED, committed: the doc-debt ledger
   DEBT.md                    GENERATED, committed: the bounded human report
-  templates/                 doc, runbook, onboarding, dependency, decision
+  templates/                 feature, doc, runbook, onboarding, dependency, decision
   hooks/pre-commit           source of truth for the hooks
   hooks/pre-push
 scripts/install-gotdocs.sh   installs the hooks; run once per clone
 .github/workflows/gotdocs.yml
-.claude/skills/gotdocs-*/    install, update, author, audit
-docs/ runbooks/ onboarding/ dependencies/ decisions/    the docs themselves
+.github/workflows/gotdocs-draft.yml   drafts docs when a pull request merges
+.claude/skills/gotdocs-*/    install, update, author, audit, draft
+features/ docs/ runbooks/ onboarding/ dependencies/ decisions/    the docs themselves
 ```
 
 `docs/` is how it works. `runbooks/` is what to do when something is wrong.

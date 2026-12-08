@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "roots": ["docs", "runbooks", "onboarding", "dependencies", "decisions"],
+  "roots": ["features", "docs", "runbooks", "onboarding", "dependencies", "decisions"],
   "enforce": { "pre_commit": "warn", "pre_push": "warn", "ci": "warn" },
   "ignore": [
     "**/.git/**",

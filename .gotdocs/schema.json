@@ -21,8 +21,8 @@
       "examples": ["Gotdocs CLI"]
     },
     "type": {
-      "enum": ["doc", "runbook", "onboarding", "dependency", "decision"],
-      "description": "Document kind. Controls which template scaffolds it, how it is grouped in .gotdocs/INDEX.md, and which Claude skill maintains it. 'decision' is an architecture decision record: it lives under the decisions root, is named NNNN-slug.md, uses the decision status enum, and is searched by `gotdocs why`."
+      "enum": ["feature", "doc", "runbook", "onboarding", "dependency", "decision"],
+      "description": "Document kind. Controls which template scaffolds it, how it is grouped in .gotdocs/INDEX.md, and which Claude skill maintains it. 'feature' is a plain-language description of a shipped feature, written for support and product people first; it lives under the features root and is drafted by the gotdocs-draft skill when a feature pull request merges. 'decision' is an architecture decision record: it lives under the decisions root, is named NNNN-slug.md, uses the decision status enum, and is searched by `gotdocs why`."
     },
     "summary": {
       "type": "string",

@@ -130,7 +130,7 @@ untouched so a downstream static site generator can add `sidebar_position`, `slu
 and friends.
 
 Field rules: `id` is unique repo-wide, matches `^[a-z0-9][a-z0-9-]*$` and is at most 64
-characters; `title` is at most 120 characters; `type` is one of `doc` \| `runbook` \|
+characters; `title` is at most 120 characters; `type` is one of `feature` \| `doc` \| `runbook` \|
 `onboarding` \| `dependency` \| `decision`; `updated` is a real calendar date as
 `YYYY-MM-DD`; `summary` is at most `max_summary_chars` (200) characters; `covers` is a list
 of repo-relative glob patterns and may be empty.

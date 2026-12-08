@@ -9,7 +9,7 @@ covers:
 owners: ["@mark"]
 tags: [architecture, cli, internals]
 status: current
-updated: 2026-10-04
+updated: 2026-12-08
 verified_at: c173369
 ---
 
@@ -76,6 +76,7 @@ Non-code artifacts:
 | `.gotdocs/INDEX.md` | Generated, committed. The token-cheap file an agent reads first. |
 | `.gotdocs/hooks/pre-commit` | Source of truth for the hook; `scripts/install-gotdocs.sh` puts it in `.git/hooks/`. |
 | `.github/workflows/gotdocs.yml` | CI enforcement, `mode=error`. |
+| `.github/workflows/gotdocs-draft.yml` | On a merged pull request, runs Claude with the `gotdocs-draft` skill and opens a docs pull request. The only place an AI step runs; the CLI stays offline. See [auto-drafting.md](auto-drafting.md). |
 | `.claude/skills/gotdocs-*/` | The skills that do the actual writing. |
 
 ## Data flow: `git diff` to a pre-commit finding

@@ -47,7 +47,7 @@ ENFORCE_CONTEXTS = ("pre_commit", "pre_push", "ci")
 # linted and indexed like any other) but several commands need to name it.
 DECISIONS_ROOT = "decisions"
 
-DEFAULT_ROOTS = ["docs", "runbooks", "onboarding", "dependencies", "decisions"]
+DEFAULT_ROOTS = ["features", "docs", "runbooks", "onboarding", "dependencies", "decisions"]
 
 # Kept identical to the shipped .gotdocs/config.json so that a repo without a
 # config behaves the same as a repo with the stock one.

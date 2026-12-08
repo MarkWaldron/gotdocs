@@ -177,7 +177,7 @@ fail the build rather than warn.
 
 Edit `.gotdocs/config.json`.
 
-**roots** — default `["docs", "runbooks", "onboarding", "dependencies"]`. Keep it unless
+**roots** — default `["features", "docs", "runbooks", "onboarding", "dependencies", "decisions"]`. Keep it unless
 the repo already has an established docs directory; then point at it rather than creating a
 second one (e.g. `["documentation", "runbooks", "onboarding", "dependencies"]`). In a
 monorepo, prefer four top-level roots over per-package roots: one index is the point.

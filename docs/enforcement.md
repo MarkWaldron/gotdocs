@@ -10,7 +10,7 @@ covers:
 owners: ["@mark"]
 tags: [enforcement, hooks, ci, rollout]
 status: current
-updated: 2026-10-04
+updated: 2026-12-08
 verified_at: 3d8b6cd
 ---
 
@@ -205,6 +205,10 @@ when there is no upstream at all.
 
 `.github/workflows/gotdocs.yml` defines **two jobs**, answering two different
 questions.
+
+`.github/workflows/gotdocs-draft.yml` is separate and is not enforcement either:
+after a pull request merges it drafts the missing and stale docs into a new pull
+request. See [auto-drafting.md](auto-drafting.md).
 
 `.github/workflows/tests.yml` is separate and is not enforcement: it runs the
 CLI's own unit tests on Python 3.9 and the newest 3.x. It exists in the gotdocs
