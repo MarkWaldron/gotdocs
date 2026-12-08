@@ -10,7 +10,7 @@ owners: ["@mark"]
 tags: [cli, reference, json, agent-interface]
 status: current
 updated: 2026-12-08
-verified_at: 2385222
+verified_at: 1eac7c9
 ---
 
 # Gotdocs CLI Reference

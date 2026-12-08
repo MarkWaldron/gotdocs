@@ -12,7 +12,7 @@ owners: ["@mark"]
 tags: [drafting, ci, claude, features, runbooks]
 status: current
 updated: 2026-12-08
-verified_at: c580757
+verified_at: c99e6c7
 ---
 
 # Auto-Drafted Feature Docs and Runbooks

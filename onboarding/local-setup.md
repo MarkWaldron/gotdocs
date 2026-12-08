@@ -12,7 +12,7 @@ owners: ["@mark"]
 tags: [onboarding, setup, hooks, testing]
 status: current
 updated: 2026-12-08
-verified_at: c580757
+verified_at: 1eac7c9
 ---
 
 # Local Setup

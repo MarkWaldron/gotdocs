@@ -59,7 +59,6 @@ jobs:
       PR_NUMBER: ${{ github.event.pull_request.number || github.event.inputs.pr_number }}
       REPO: ${{ github.repository }}
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-      CTX: ${{ runner.temp }}/gotdocs-draft
       GH_TOKEN: ${{ secrets.GOTDOCS_DRAFT_TOKEN || secrets.GITHUB_TOKEN }}
 
     steps:
@@ -93,6 +92,8 @@ jobs:
       - name: Gather the pull request context
         id: gather
         if: steps.key.outputs.ok == 'true'
+        env:
+          CTX: ${{ runner.temp }}/gotdocs-draft
         run: |
           set -eu
           mkdir -p "$CTX"
@@ -147,6 +148,7 @@ jobs:
         id: claude
         if: steps.key.outputs.ok == 'true'
         env:
+          CTX: ${{ runner.temp }}/gotdocs-draft
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           MODEL: ${{ vars.GOTDOCS_DRAFT_MODEL }}
           MAX_USD: ${{ vars.GOTDOCS_DRAFT_MAX_USD || '5' }}
@@ -186,6 +188,8 @@ jobs:
       - name: Keep only document changes
         id: guard
         if: steps.key.outputs.ok == 'true'
+        env:
+          CTX: ${{ runner.temp }}/gotdocs-draft
         run: |
           set -eu
           # Claude may only write inside the configured doc roots. Anything else it
@@ -237,6 +241,7 @@ jobs:
       - name: Open the docs pull request
         if: steps.guard.outputs.changed == 'true'
         env:
+          CTX: ${{ runner.temp }}/gotdocs-draft
           AUTHOR: ${{ steps.gather.outputs.author }}
           LINT: ${{ steps.guard.outputs.lint }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

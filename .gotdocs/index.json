@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at_sha": "52f4c14",
+  "generated_at_sha": "1eac7c9",
   "roots": [
     "features",
     "docs",
@@ -351,7 +351,7 @@
         "runbooks"
       ],
       "updated": "2026-12-08",
-      "verified_at": "c580757"
+      "verified_at": "c99e6c7"
     },
     {
       "id": "cli-reference",
@@ -374,7 +374,7 @@
         "agent-interface"
       ],
       "updated": "2026-12-08",
-      "verified_at": "2385222"
+      "verified_at": "1eac7c9"
     },
     {
       "id": "decisions",
@@ -517,7 +517,7 @@
         "rollout"
       ],
       "updated": "2026-12-08",
-      "verified_at": "52f4c14"
+      "verified_at": "1eac7c9"
     },
     {
       "id": "gotdocs-architecture",
@@ -539,7 +539,7 @@
         "internals"
       ],
       "updated": "2026-12-08",
-      "verified_at": "c173369"
+      "verified_at": "1eac7c9"
     },
     {
       "id": "onboarding-local-setup",
@@ -564,7 +564,7 @@
         "testing"
       ],
       "updated": "2026-12-08",
-      "verified_at": "c580757"
+      "verified_at": "1eac7c9"
     },
     {
       "id": "onboarding-start-here",
@@ -656,7 +656,7 @@
         "pull-request"
       ],
       "updated": "2026-12-08",
-      "verified_at": "52f4c14"
+      "verified_at": "1eac7c9"
     },
     {
       "id": "runbook-doc-debt-review",
