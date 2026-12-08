@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at_sha": "c580757",
+  "generated_at_sha": "52f4c14",
   "roots": [
     "features",
     "docs",
@@ -517,7 +517,7 @@
         "rollout"
       ],
       "updated": "2026-12-08",
-      "verified_at": "3d8b6cd"
+      "verified_at": "52f4c14"
     },
     {
       "id": "gotdocs-architecture",
@@ -656,7 +656,7 @@
         "pull-request"
       ],
       "updated": "2026-12-08",
-      "verified_at": "c580757"
+      "verified_at": "52f4c14"
     },
     {
       "id": "runbook-doc-debt-review",

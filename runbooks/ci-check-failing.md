@@ -10,7 +10,7 @@ owners: ["@mark"]
 tags: [runbook, ci, github-actions, pull-request]
 status: current
 updated: 2026-12-08
-verified_at: c580757
+verified_at: 52f4c14
 ---
 
 # Runbook: The Gotdocs CI Job Is Failing

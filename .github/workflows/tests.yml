@@ -21,12 +21,18 @@ concurrency:
 jobs:
   unit:
     name: unit tests (python ${{ matrix.python }})
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         # 3.9 is the documented floor (decision 0002); 3.x is whatever is newest.
-        python: ['3.9', '3.x']
+        # setup-python has no 3.9 build for the newest ubuntu-latest image, so the
+        # floor runs on the newest image that still has it.
+        include:
+          - python: '3.9'
+            os: ubuntu-24.04
+          - python: '3.x'
+            os: ubuntu-latest
 
     steps:
       - name: Check out

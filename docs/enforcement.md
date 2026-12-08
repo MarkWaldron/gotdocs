@@ -11,7 +11,7 @@ owners: ["@mark"]
 tags: [enforcement, hooks, ci, rollout]
 status: current
 updated: 2026-12-08
-verified_at: 3d8b6cd
+verified_at: 52f4c14
 ---
 
 # Enforcement — Hooks, CI, Modes and Escape Hatches
