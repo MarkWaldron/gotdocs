@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at_sha": "a8f5ab2",
+  "generated_at_sha": "c580757",
   "roots": [
     "features",
     "docs",
@@ -31,8 +31,8 @@
         "storage",
         "git"
       ],
-      "updated": "2026-08-15",
-      "verified_at": "3d8b6cd",
+      "updated": "2026-12-08",
+      "verified_at": "c580757",
       "symptoms": [
         "I edited the wiki and gotdocs still says the doc is stale",
         "there is no web UI, no server and no login for this documentation system",
@@ -101,8 +101,8 @@
         "staleness",
         "globs"
       ],
-      "updated": "2026-10-04",
-      "verified_at": "23cb64b",
+      "updated": "2026-12-08",
+      "verified_at": "c580757",
       "symptoms": [
         "a doc was marked stale for a change that did not affect what the doc says",
         "I renamed a variable and three docs went stale",
@@ -178,8 +178,8 @@
         "frontmatter",
         "parsing"
       ],
-      "updated": "2026-08-15",
-      "verified_at": "3d8b6cd",
+      "updated": "2026-12-08",
+      "verified_at": "c580757",
       "symptoms": [
         "nested mappings are not supported; flatten the key",
         "block scalars are not supported; use a single line",
@@ -287,8 +287,8 @@
         "index",
         "tokens"
       ],
-      "updated": "2026-08-15",
-      "verified_at": "3d8b6cd",
+      "updated": "2026-12-08",
+      "verified_at": "c580757",
       "symptoms": [
         "the index lists documents but not their contents",
         "symptoms are in the decision files but not in INDEX.md",
@@ -351,7 +351,7 @@
         "runbooks"
       ],
       "updated": "2026-12-08",
-      "verified_at": "0000000"
+      "verified_at": "c580757"
     },
     {
       "id": "cli-reference",
@@ -563,8 +563,8 @@
         "hooks",
         "testing"
       ],
-      "updated": "2026-10-04",
-      "verified_at": "24024f5"
+      "updated": "2026-12-08",
+      "verified_at": "c580757"
     },
     {
       "id": "onboarding-start-here",
@@ -655,8 +655,8 @@
         "github-actions",
         "pull-request"
       ],
-      "updated": "2026-10-04",
-      "verified_at": "2385222"
+      "updated": "2026-12-08",
+      "verified_at": "c580757"
     },
     {
       "id": "runbook-doc-debt-review",
@@ -700,8 +700,8 @@
         "pre-commit",
         "unblock"
       ],
-      "updated": "2026-10-04",
-      "verified_at": "c173369"
+      "updated": "2026-12-08",
+      "verified_at": "c580757"
     },
     {
       "id": "runbook-stale-doc-triage",
@@ -723,8 +723,8 @@
         "stale",
         "verify"
       ],
-      "updated": "2026-10-04",
-      "verified_at": "23cb64b"
+      "updated": "2026-12-08",
+      "verified_at": "c580757"
     }
   ]
 }

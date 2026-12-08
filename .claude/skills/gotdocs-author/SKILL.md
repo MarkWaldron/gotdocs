@@ -1,6 +1,6 @@
 ---
 name: gotdocs-author
-description: Write a new gotdocs document - a reference doc, runbook, onboarding guide or dependency note - scaffolded with `bin/gotdocs new <type> <id>` and filled to the format's quality bar. Use when the user says "write a runbook for X", "document this service", "add an onboarding doc", "we need a doc for this dependency", "add a gotdocs doc", "document how this works", or when gotdocs-audit or gotdocs-update identifies a gap that needs a new document.
+description: Write a new gotdocs document - a feature page, reference doc, runbook, onboarding guide or dependency note - scaffolded with `bin/gotdocs new <type> <id>` and filled to the format's quality bar. Use when the user says "write a runbook for X", "document this service", "add an onboarding doc", "we need a doc for this dependency", "add a gotdocs doc", "document how this works", or when gotdocs-audit or gotdocs-update identifies a gap that needs a new document.
 ---
 
 # gotdocs-author
@@ -13,6 +13,7 @@ If you are writing "or, alternatively..." you are writing two documents.
 | Question the reader has | type | Written to |
 | --- | --- | --- |
 | "How does this work / what may I rely on?" | `doc` | `docs/<id>.md` |
+| "What does this feature do for customers, and what are its limits?" | `feature` | `features/<id>.md` |
 | "It is broken right now, what do I do?" | `runbook` | `runbooks/<id>.md` |
 | "I am new / I need this running locally" | `onboarding` | `onboarding/<id>.md` |
 | "What is this external thing and what happens when it fails?" | `dependency` | `dependencies/<id>.md` |
@@ -148,26 +149,46 @@ before you write the sentence.** A plausible doc is worse than no doc.
 
 ### A good runbook
 
-The spine, in order, is non-negotiable:
+Two parts, for two readers, in this order. Both are non-negotiable.
 
-1. **Symptom** - what the pager or the user actually reports. Quote the literal alert name
-   and error string. Title the file by this, not by the cause.
-2. **Confirm it is this** - one or two commands that distinguish it from the runbooks it is
+**Part 1 — For support.** Plain language, no shell access assumed.
+
+1. **What the customer reports** - the complaint in the customer's words, and the literal
+   on-screen text or error string. Title the file by this symptom, not by the cause.
+2. **Check first** - what support can check in the product without engineering, starting
+   with "is this a documented limit?" (link the `feature` page), then availability (plan,
+   role, setting, rollout), then "one customer or many?".
+3. **What to tell the customer** - for expected behavior, and for a real problem.
+4. **When to escalate to engineering** - the triggers, the channel and owner, and exactly
+   what to include (account, exact message, start time, checks already run).
+
+**Part 2 — For on-call engineers.**
+
+1. **Confirm it is this** - one or two commands that distinguish it from the runbooks it is
    confused with. State "it is this if <literal output>" *and* "it is NOT this if <output> ->
    go to `runbooks/<other>.md`".
-3. **Impact** - who is hurt, whether data is at risk, whether it self-heals, when to page.
-4. **What to check, in order** - ordered steps, each with a copy-pasteable command, what good
-   output looks like, what bad output looks like, and where to jump when it is bad. Order by
+2. **Impact** - who is hurt, whether data is at risk, whether it self-heals, when to page.
+3. **Investigate** - ordered steps, each with a copy-pasteable command, what good output
+   looks like, what bad output looks like, and where to jump when it is bad. Order by
    likelihood x cheapness, not by architecture layer. Never write "check the logs" - write the
    query.
-5. **Remediation** - one subsection per cause. Fastest safe mitigation first. Mark anything
-   destructive or irreversible in **bold** with its blast radius. Say whether re-running it is
-   safe.
-6. **Escalate** - the trigger (mitigation has not moved the symptom in N minutes; correctness
-   at risk; you lack a credential), who, which channel, and what to hand over.
-7. **Verify resolved** - the commands and the numbers that mean it is over: alert clear for N
-   minutes, metric back inside a stated range, backlog at normal depth, no new errors matching
-   the symptom string. Plus the follow-up ticket if the fix was temporary.
+4. **Remediate** - one subsection per cause. Fastest safe mitigation first (turning off the
+   feature flag, if there is one). Mark anything destructive or irreversible in **bold** with
+   its blast radius. Say whether re-running it is safe.
+5. **Verify resolved** - the commands and the numbers that mean it is over: symptom gone for
+   N minutes, metric back inside a stated range, no new errors matching the symptom string.
+   Tell support, and file the follow-up ticket if the fix was temporary.
+
+Runbooks written before this layout (a single `## Symptom` ... `## Verify resolved` spine)
+stay valid; convert one when you next edit it substantively.
+
+### A good feature page
+
+`type: feature`, under `features/`. Written for support and product people first; an
+engineer should find it accurate but it is not written for them. No code names, paths or
+endpoints in the body: describe what the customer sees. The sections that save the most
+support time are **Limits and expected behavior** (every limit with its number, every
+deliberate edge case) and **Common questions** (paste-ready answers).
 
 Signs it is not a good runbook: no literal commands; no bad-output examples; "investigate the
 issue"; covering three symptoms; no escalation trigger; no definition of resolved; steps that

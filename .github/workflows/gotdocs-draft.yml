@@ -188,18 +188,21 @@ jobs:
         if: steps.key.outputs.ok == 'true'
         run: |
           set -eu
-          # Claude may only write inside the configured doc roots and .gotdocs/.
-          # Anything else it changed is thrown away here, before a commit exists.
-          allowed=$(python3 - <<'PY'
-          import json
+          # Claude may only write inside the configured doc roots. Anything else it
+          # changed, config and templates included, is thrown away here before a
+          # commit exists; the index is regenerated below.
+          # Roots come from the committed config, never the working tree's copy.
+          allowed=$(git show HEAD:.gotdocs/config.json 2>/dev/null | python3 -c '
+          import json, sys
           try:
-              roots = json.load(open(".gotdocs/config.json", encoding="utf-8")).get("roots") or []
+              roots = json.load(sys.stdin).get("roots") or []
           except Exception:
               roots = []
-          for root in roots + [".gotdocs"]:
+          for root in roots:
               print(str(root).strip("/") + "/")
-          PY
-          )
+          print(".gotdocs/index.json")
+          print(".gotdocs/INDEX.md")
+          ')
           git status --porcelain --untracked-files=all | while IFS= read -r line; do
             path=${line#???}
             keep=false

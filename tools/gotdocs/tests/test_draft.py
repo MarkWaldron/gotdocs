@@ -83,6 +83,15 @@ class FeatureTypeTestCase(support.TempRepoTestCase):
         self.assertIn("## feature", index_md)
         self.assertLess(index_md.index("## feature"), index_md.index("## doc"))
 
+    def test_both_scaffolds_render_on_every_publish_target(self):
+        self.vendor_template(FEATURE_TEMPLATE)
+        self.vendor_template(RUNBOOK_TEMPLATE)
+        self.run_cli("new", "feature", "bulk-export")
+        self.run_cli("new", "runbook", "exports-never-arrive")
+        code, out, err = self.run_cli("lint", "--portability")
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("h1-count", out + err)
+
     def test_feature_without_vendored_template_uses_the_fallback(self):
         code, _, err = self.run_cli("new", "feature", "bulk-export")
         self.assertEqual(code, 0, err)
@@ -108,12 +117,12 @@ class FeatureTypeTestCase(support.TempRepoTestCase):
 class TemplateShapeTestCase(unittest.TestCase):
     def test_runbook_puts_support_before_on_call(self):
         text = source(RUNBOOK_TEMPLATE)
-        support_at = text.index("# Part 1 — For support")
-        on_call_at = text.index("# Part 2 — For on-call engineers")
+        support_at = text.index("\n## Part 1 — For support")
+        on_call_at = text.index("\n## Part 2 — For on-call engineers")
         self.assertLess(support_at, on_call_at)
-        for heading in ("## What the customer reports", "## When to escalate to engineering"):
+        for heading in ("### What the customer reports", "### When to escalate to engineering"):
             self.assertLess(text.index(heading), on_call_at)
-        for heading in ("## Investigate", "## Remediate", "## Verify resolved"):
+        for heading in ("### Investigate", "### Remediate", "### Verify resolved"):
             self.assertGreater(text.index(heading), on_call_at)
 
     def test_install_script_ships_the_draft_files(self):
@@ -202,11 +211,13 @@ class GuardStepTestCase(support.VendoredRepoTestCase):
                    support.doc_text(doc_id="exports", covers=["src/**"]).replace("type: doc", "type: feature"))
         self.write("src/app.py", "print('tampered')\n")
         self.write(".github/workflows/evil.yml", "on: push\n")
+        self.write(".gotdocs/config.json", "{}\n")
         outputs, log = self.run_guard()
         self.assertEqual(outputs.get("changed"), "true", log)
         self.assertEqual(self.read("src/app.py"), "print('v1')\n")
         self.assertFalse(os.path.exists(os.path.join(self.root, ".github", "workflows", "evil.yml")))
         self.assertIn("discarding a change outside the doc roots: src/app.py", log)
+        self.assertIn('"roots"', self.read(".gotdocs/config.json"))
 
     def test_nothing_left_means_no_pull_request(self):
         self.write("src/app.py", "print('tampered')\n")

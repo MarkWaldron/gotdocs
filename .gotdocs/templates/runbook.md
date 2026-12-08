@@ -28,9 +28,9 @@ verified_at: 0000000
   - Unknowns are marked "TODO(confirm):" with the question, never guessed.
 -->
 
-# Part 1 — For support
+## Part 1 — For support
 
-## What the customer reports
+### What the customer reports
 
 How the problem looks from outside, in the customer's words. Quote on-screen text and error
 messages exactly.
@@ -38,7 +38,7 @@ messages exactly.
 - "The customer says ..."
 - On screen: `the exact message they see`
 
-## Check first
+### Check first
 
 Things support can check without engineering, in order. Stop at the first one that explains it.
 
@@ -48,13 +48,13 @@ Things support can check without engineering, in order. Stop at the first one th
 3. **Is it one customer or many?** Check the status page and recent tickets for the same
    message.
 
-## What to tell the customer
+### What to tell the customer
 
 - If it is expected behavior: a short, plain explanation and any workaround.
 - If it is a problem we are fixing: what to say while engineering looks, without promising
   a time.
 
-## When to escalate to engineering
+### When to escalate to engineering
 
 Escalate when any of these are true:
 
@@ -68,9 +68,9 @@ and which checks above you ran with their results.
 - Escalation channel: `#your-channel`
 - Owning team: `@your-team`
 
-# Part 2 — For on-call engineers
+## Part 2 — For on-call engineers
 
-## Confirm it is this
+### Confirm it is this
 
 Fast checks that distinguish this problem from things that look like it.
 
@@ -82,14 +82,14 @@ replace-me --check
 - **It is this if:** the specific output you see.
 - **It is NOT this if:** the output that means you are in a different runbook — say which one.
 
-## Impact
+### Impact
 
 - User-visible effect:
 - Data loss / correctness risk: yes / no — explain
 - Severity guidance: when to escalate immediately vs. handle in hours
 - Does it self-heal? If yes, in how long
 
-## Investigate
+### Investigate
 
 Ordered checks. Stop as soon as one identifies the cause and jump to the matching remediation.
 Each step: the command, what good looks like, what bad looks like.
@@ -112,23 +112,23 @@ Each step: the command, what good looks like, what bad looks like.
    ```
    Bad: timeouts → this is the dependency's incident; see `dependencies/replace-me.md`.
 
-## Remediate
+### Remediate
 
 One subsection per cause found above. Fastest safe mitigation first.
 
-### Turn the feature off
+#### Turn the feature off
 ```sh
 replace-me flags set replace-me-flag off
 ```
 Expected effect, and what customers see while it is off.
 
-### Roll back
+#### Roll back
 ```sh
 replace-me deploy --to <previous-sha>
 ```
 **Destructive/irreversible?** State it here with the blast radius.
 
-## Verify resolved
+### Verify resolved
 
 ```sh
 replace-me --check
@@ -139,7 +139,7 @@ replace-me --check
 - Tell support so they can reply to waiting customers.
 - File a follow-up if you applied a temporary mitigation.
 
-## Related
+### Related
 
 - `features/replace-me.md` — what the feature does and its documented limits
 - `docs/replace-me.md` — how the component actually works

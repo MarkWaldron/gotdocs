@@ -24,8 +24,8 @@ tags:
   - git
 status: accepted
 decided_on: 2026-08-14
-updated: 2026-08-15
-verified_at: 3d8b6cd
+updated: 2026-12-08
+verified_at: c580757
 ---
 
 # Documentation lives in the repository, in git, next to the code

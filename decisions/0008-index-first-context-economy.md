@@ -26,8 +26,8 @@ tags:
   - tokens
 status: accepted
 decided_on: 2026-08-14
-updated: 2026-08-15
-verified_at: 3d8b6cd
+updated: 2026-12-08
+verified_at: c580757
 ---
 
 # A committed one-line-per-doc index is the entry point, and it is budgeted

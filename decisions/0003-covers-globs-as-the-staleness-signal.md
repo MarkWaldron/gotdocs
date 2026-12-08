@@ -30,8 +30,8 @@ tags:
   - globs
 status: accepted
 decided_on: 2026-08-14
-updated: 2026-10-04
-verified_at: 23cb64b
+updated: 2026-12-08
+verified_at: c580757
 ---
 
 # Staleness is computed from declared covers globs, not from content analysis

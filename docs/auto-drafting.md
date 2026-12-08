@@ -12,7 +12,7 @@ owners: ["@mark"]
 tags: [drafting, ci, claude, features, runbooks]
 status: current
 updated: 2026-12-08
-verified_at: 0000000
+verified_at: c580757
 ---
 
 # Auto-Drafted Feature Docs and Runbooks
@@ -35,7 +35,8 @@ claude -p  with .claude/skills/gotdocs-draft/SKILL.md as its instructions
         |  writes features/<id>.md and runbooks/<id>.md (status: draft)
         |  edits or verifies the docs check.json reports stale
         v
-guard step: throws away anything outside the doc roots and .gotdocs/,
+guard step: throws away anything outside the doc roots (config and
+            templates included),
             runs bin/gotdocs index and bin/gotdocs lint
         |
         v
@@ -93,7 +94,8 @@ draft, Run workflow) with its number.
   `bin/gotdocs` and read-only `git`. No push, no commit, no network tools. Claude
   Code runs with `--bare`, so repository hooks and MCP config are not loaded.
 - **Only docs reach the commit.** The guard step reverts or deletes every change
-  outside the configured roots and `.gotdocs/`, whatever the model did.
+  outside the configured roots, including `.gotdocs/config.json` and the
+  templates, whatever the model did, then regenerates the index itself.
 - **No loops.** Pull requests from `gotdocs/drafts/` branches never trigger a draft.
 - **Unknowns are visible.** The skill forbids inventing flags, dashboards, channels
   or limits; it writes `TODO(confirm): <question>` instead, and the pull request body
