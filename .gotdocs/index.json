@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at_sha": "52f4c14",
+  "generated_at_sha": "c99e6c7",
   "roots": [
     "features",
     "docs",
@@ -351,7 +351,7 @@
         "runbooks"
       ],
       "updated": "2026-12-08",
-      "verified_at": "c580757"
+      "verified_at": "c99e6c7"
     },
     {
       "id": "cli-reference",

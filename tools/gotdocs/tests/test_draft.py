@@ -140,6 +140,12 @@ class DraftWorkflowShapeTestCase(unittest.TestCase):
         self.assertIn("!startsWith(github.event.pull_request.head.ref, 'gotdocs/drafts/')", self.workflow)
         self.assertIn('branch="gotdocs/drafts/pr-$PR_NUMBER"', self.workflow)
 
+    def test_job_level_expressions_use_only_contexts_actions_allows_there(self):
+        # The runner context does not exist at job level; using it there makes
+        # GitHub reject the whole workflow file, so the job never runs at all.
+        job_header = self.workflow.split("\n    steps:\n", 1)[0].split("\njobs:\n", 1)[1]
+        self.assertNotIn("runner.", job_header)
+
     def test_only_merged_pull_requests_without_a_skip_label(self):
         self.assertIn("github.event.pull_request.merged == true", self.workflow)
         self.assertIn("'gotdocs-skip'", self.workflow)
