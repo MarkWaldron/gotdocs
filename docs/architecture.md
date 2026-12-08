@@ -10,7 +10,7 @@ owners: ["@mark"]
 tags: [architecture, cli, internals]
 status: current
 updated: 2026-12-08
-verified_at: c173369
+verified_at: 1eac7c9
 ---
 
 # Gotdocs Architecture
