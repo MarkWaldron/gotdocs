@@ -9,8 +9,8 @@ covers:
 owners: ["@mark"]
 tags: [runbook, triage, stale, verify]
 status: current
-updated: 2026-10-04
-verified_at: 23cb64b
+updated: 2026-12-08
+verified_at: c580757
 ---
 
 # Runbook: Triaging N Stale Docs

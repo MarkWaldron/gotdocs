@@ -11,8 +11,8 @@ covers:
 owners: ["@mark"]
 tags: [onboarding, setup, hooks, testing]
 status: current
-updated: 2026-10-04
-verified_at: 24024f5
+updated: 2026-12-08
+verified_at: c580757
 ---
 
 # Local Setup

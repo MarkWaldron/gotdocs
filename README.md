@@ -9,7 +9,7 @@ covers:
 owners: ["@mark"]
 tags: [readme, overview]
 status: current
-updated: 2026-08-15
+updated: 2026-12-08
 verified_at: 3d8b6cd
 ---
 
@@ -82,6 +82,14 @@ read the doc against the new code, recorded in the diff under your name.
 it once the `covers` globs are honest. The one thing that always blocks is a
 committed index that no longer matches the tree, because that makes every later
 diff lie.
+
+**Docs that write themselves, then get reviewed.** When a pull request merges,
+the `gotdocs draft` workflow has Claude read the diff and the PR description and
+open a separate pull request with a plain-language feature page for support and
+product people, a runbook with support triage on top and on-call steps below,
+and fixes to any doc the merge made stale. Anything it could not confirm is
+marked `TODO(confirm)` for the reviewer. Setup and safety:
+[docs/auto-drafting.md](docs/auto-drafting.md).
 
 Two more questions the tool answers, which are not "is this doc stale":
 
@@ -171,12 +179,14 @@ tools/gotdocs/                 the CLI, stdlib only
   INDEX.md                     GENERATED, committed: read this first
   debt.jsonl                   GENERATED, committed: the doc-debt ledger
   DEBT.md                      GENERATED, committed: the bounded human report
-  templates/                   doc, runbook, onboarding, dependency, decision
+  templates/                   feature, doc, runbook, onboarding, dependency, decision
   hooks/pre-commit, pre-push   source of truth; installed into .git/hooks
 scripts/install-gotdocs.sh     run once per clone
 scripts/uninstall-gotdocs.sh
 .github/workflows/gotdocs.yml  job "check" on every PR; job "record" on push to main
-.claude/skills/gotdocs-*/      install, update, author, audit
+.github/workflows/gotdocs-draft.yml  on merge: Claude drafts docs into a new PR
+.claude/skills/gotdocs-*/      install, update, author, audit, draft
+features/                      what a feature does, for support and product
 docs/                          how things work
 runbooks/                      what to do when something is wrong
 onboarding/                    how to start
@@ -207,6 +217,8 @@ Reference:
   with, and why CI is advisory until you say otherwise
 - [docs/decisions.md](docs/decisions.md) — decision records and
   `gotdocs why`: is this a bug, or did we mean it?
+- [docs/auto-drafting.md](docs/auto-drafting.md) — feature pages and runbooks
+  drafted by Claude when a pull request merges
 - [docs/publishing.md](docs/publishing.md) — portability guarantees, the lint
   rules, and `gotdocs export` for six static site generators
 

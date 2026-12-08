@@ -1,0 +1,291 @@
+name: gotdocs draft
+
+# When a pull request merges, Claude drafts the documents it needs and opens a
+# separate pull request with them:
+#
+#   - a plain-language feature page (features/) for support and product people
+#   - a runbook (runbooks/) with support triage on top and on-call steps below
+#   - edits to, or verify stamps on, existing docs the merge made stale
+#
+# Claude follows .claude/skills/gotdocs-draft/SKILL.md. The CLI itself never
+# touches the network: the AI step lives here, and everything Claude may run is
+# listed in --allowedTools below.
+#
+# Setup, once per repository:
+#   1. Add the ANTHROPIC_API_KEY repository secret. Without it this workflow
+#      skips with a notice and never fails.
+#   2. Settings > Actions > General > Workflow permissions: allow GitHub Actions
+#      to create pull requests. Or add a GOTDOCS_DRAFT_TOKEN secret (a token
+#      with contents and pull-requests write); with it, CI also runs on the
+#      drafted pull request, which GITHUB_TOKEN-created pull requests do not get.
+#   3. Optional repository variables: GOTDOCS_DRAFT_MODEL (a Claude model alias
+#      or name; Claude Code's default when unset), GOTDOCS_DRAFT_MAX_USD
+#      (spend cap per run, default 5).
+#
+# Skip a pull request: label it `gotdocs-skip` or `no-docs` before merging.
+# Draft for an older pull request: run this workflow by hand with its number.
+
+on:
+  pull_request:
+    types: [closed]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Number of a merged pull request to draft docs for
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: gotdocs-draft-${{ github.event.pull_request.number || github.event.inputs.pr_number }}
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    name: draft docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: >-
+      github.event_name == 'workflow_dispatch' || (
+        github.event.pull_request.merged == true &&
+        github.event.pull_request.base.ref == github.event.repository.default_branch &&
+        !startsWith(github.event.pull_request.head.ref, 'gotdocs/drafts/') &&
+        !contains(github.event.pull_request.labels.*.name, 'gotdocs-skip') &&
+        !contains(github.event.pull_request.labels.*.name, 'no-docs')
+      )
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number || github.event.inputs.pr_number }}
+      REPO: ${{ github.repository }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      CTX: ${{ runner.temp }}/gotdocs-draft
+      GH_TOKEN: ${{ secrets.GOTDOCS_DRAFT_TOKEN || secrets.GITHUB_TOKEN }}
+
+    steps:
+      - name: Check for the API key
+        id: key
+        env:
+          HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+        run: |
+          if [ "${HAS_KEY}" = "true" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::gotdocs draft skipped: add the ANTHROPIC_API_KEY repository secret to enable it"
+            echo "gotdocs draft skipped: the ANTHROPIC_API_KEY repository secret is not set." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Check out the default branch with full history
+        if: steps.key.outputs.ok == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          token: ${{ secrets.GOTDOCS_DRAFT_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python
+        if: steps.key.outputs.ok == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Gather the pull request context
+        id: gather
+        if: steps.key.outputs.ok == 'true'
+        run: |
+          set -eu
+          mkdir -p "$CTX"
+          chmod +x bin/gotdocs
+          gh api "repos/$REPO/pulls/$PR_NUMBER" > "$CTX/pr-full.json"
+          merged=$(python3 -c 'import json,sys; print("true" if json.load(open(sys.argv[1])).get("merged_at") else "false")' "$CTX/pr-full.json")
+          if [ "$merged" != "true" ]; then
+            echo "::error::pull request #$PR_NUMBER is not merged"
+            exit 1
+          fi
+          python3 - "$CTX/pr-full.json" "$CTX/pr.json" <<'PY'
+          import json, sys
+          pr = json.load(open(sys.argv[1], encoding="utf-8"))
+          keep = {
+              "number": pr.get("number"),
+              "title": pr.get("title"),
+              "body": pr.get("body") or "",
+              "author": (pr.get("user") or {}).get("login"),
+              "url": pr.get("html_url"),
+              "labels": [label.get("name") for label in pr.get("labels") or []],
+              "merge_commit_sha": pr.get("merge_commit_sha"),
+              "merged_at": pr.get("merged_at"),
+          }
+          json.dump(keep, open(sys.argv[2], "w", encoding="utf-8"), indent=2)
+          PY
+          gh api "repos/$REPO/pulls/$PR_NUMBER" -H "Accept: application/vnd.github.diff" > "$CTX/pr.diff"
+          page=1
+          : > "$CTX/changed-files.txt"
+          while :; do
+            batch=$(gh api "repos/$REPO/pulls/$PR_NUMBER/files?per_page=100&page=$page" --jq '.[].filename')
+            [ -n "$batch" ] || break
+            printf '%s\n' "$batch" >> "$CTX/changed-files.txt"
+            page=$((page + 1))
+          done
+          # Only the paths that still exist are checked; a deleted file has no doc to go stale.
+          existing=$(while IFS= read -r path; do [ -e "$path" ] && printf '%s\n' "$path"; done < "$CTX/changed-files.txt" || true)
+          if [ -n "$existing" ]; then
+            # shellcheck disable=SC2086
+            printf '%s\n' "$existing" | xargs ./bin/gotdocs check --mode warn --json --paths > "$CTX/check.json" || true
+          else
+            echo '{}' > "$CTX/check.json"
+          fi
+          author=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["author"] or "")' "$CTX/pr.json")
+          echo "author=$author" >> "$GITHUB_OUTPUT"
+          echo "pull request #$PR_NUMBER: $(wc -l < "$CTX/changed-files.txt") changed files, diff $(wc -c < "$CTX/pr.diff") bytes"
+
+      - name: Install Claude Code
+        if: steps.key.outputs.ok == 'true'
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Draft the documents
+        id: claude
+        if: steps.key.outputs.ok == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MODEL: ${{ vars.GOTDOCS_DRAFT_MODEL }}
+          MAX_USD: ${{ vars.GOTDOCS_DRAFT_MAX_USD || '5' }}
+        run: |
+          set +e
+          set -u
+          prompt="Pull request #$PR_NUMBER merged. Draft its documents by following the gotdocs-draft instructions in your system prompt. The context directory is $CTX: read pr.json, changed-files.txt, check.json and pr.diff there. Today is $(date -u +%Y-%m-%d)."
+          set -- --bare -p "$prompt" \
+            --append-system-prompt-file .claude/skills/gotdocs-draft/SKILL.md \
+            --add-dir "$CTX" \
+            --permission-mode acceptEdits \
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(bin/gotdocs *),Bash(./bin/gotdocs *),Bash(git diff *),Bash(git log *),Bash(git show *),Bash(git status *)" \
+            --max-turns 80 \
+            --max-budget-usd "$MAX_USD" \
+            --output-format json
+          if [ -n "$MODEL" ]; then
+            set -- "$@" --model "$MODEL"
+          fi
+          claude "$@" > "$CTX/result.json"
+          status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          python3 - "$CTX/result.json" "$CTX/summary.md" <<'PY'
+          import json, sys
+          try:
+              data = json.load(open(sys.argv[1], encoding="utf-8"))
+          except Exception:
+              data = {}
+          text = data.get("result") if isinstance(data, dict) else None
+          cost = data.get("total_cost_usd") if isinstance(data, dict) else None
+          with open(sys.argv[2], "w", encoding="utf-8") as out:
+              out.write((text or "Claude returned no summary.").strip() + "\n")
+          if cost is not None:
+              print("estimated cost: $%.2f" % cost)
+          PY
+          exit 0
+
+      - name: Keep only document changes
+        id: guard
+        if: steps.key.outputs.ok == 'true'
+        run: |
+          set -eu
+          # Claude may only write inside the configured doc roots. Anything else it
+          # changed, config and templates included, is thrown away here before a
+          # commit exists; the index is regenerated below.
+          # Roots come from the committed config, never the working tree's copy.
+          allowed=$(git show HEAD:.gotdocs/config.json 2>/dev/null | python3 -c '
+          import json, sys
+          try:
+              roots = json.load(sys.stdin).get("roots") or []
+          except Exception:
+              roots = []
+          for root in roots:
+              print(str(root).strip("/") + "/")
+          print(".gotdocs/index.json")
+          print(".gotdocs/INDEX.md")
+          ')
+          git status --porcelain --untracked-files=all | while IFS= read -r line; do
+            path=${line#???}
+            keep=false
+            for prefix in $allowed; do
+              case "$path" in "$prefix"*) keep=true ;; esac
+            done
+            if [ "$keep" = false ]; then
+              echo "::warning::discarding a change outside the doc roots: $path"
+              if git ls-files --error-unmatch -- "$path" >/dev/null 2>&1; then
+                git checkout -- "$path"
+              else
+                rm -f -- "$path"
+              fi
+            fi
+          done
+          ./bin/gotdocs index
+          set +e
+          ./bin/gotdocs lint > "$CTX/lint.txt" 2>&1
+          echo "lint=$?" >> "$GITHUB_OUTPUT"
+          set -e
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "gotdocs draft: no document changes for #$PR_NUMBER."
+              echo
+              cat "$CTX/summary.md"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Open the docs pull request
+        if: steps.guard.outputs.changed == 'true'
+        env:
+          AUTHOR: ${{ steps.gather.outputs.author }}
+          LINT: ${{ steps.guard.outputs.lint }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -eu
+          branch="gotdocs/drafts/pr-$PR_NUMBER"
+          git config user.name "gotdocs[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add -A
+          git commit -q -m "docs: draft docs for #$PR_NUMBER" -m "Drafted by Claude from the merged pull request. Review before merging."
+          git push --force -q origin "$branch"
+
+          {
+            cat "$CTX/summary.md"
+            echo
+            echo "---"
+            if [ "$LINT" = "0" ]; then
+              echo "\`bin/gotdocs lint\`: clean."
+            else
+              echo "\`bin/gotdocs lint\` reported problems:"
+              echo
+              echo '```text'
+              head -n 40 "$CTX/lint.txt"
+              echo '```'
+            fi
+            echo
+            echo "New pages are \`status: draft\`. Check every \`TODO(confirm)\`, then set \`status: current\` before merging."
+            echo
+            echo "_Drafted by Claude via the [gotdocs draft workflow]($RUN_URL)._"
+          } > "$CTX/body.md"
+
+          title=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["title"])' "$CTX/pr.json")
+          existing=$(gh api "repos/$REPO/pulls?state=open&head=${REPO%%/*}:$branch" --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/$REPO/pulls/$existing" -F "body=@$CTX/body.md" > /dev/null
+            number=$existing
+          else
+            number=$(gh api -X POST "repos/$REPO/pulls" \
+              -f "title=Docs: $title (#$PR_NUMBER)" \
+              -f "head=$branch" \
+              -f "base=$DEFAULT_BRANCH" \
+              -F "body=@$CTX/body.md" --jq '.number')
+          fi
+          gh api -X POST "repos/$REPO/issues/$number/labels" -f "labels[]=gotdocs-draft" > /dev/null || true
+          if [ -n "$AUTHOR" ] && [ "${AUTHOR%\[bot\]}" = "$AUTHOR" ]; then
+            gh api -X POST "repos/$REPO/issues/$number/assignees" -f "assignees[]=$AUTHOR" > /dev/null || true
+            gh api -X POST "repos/$REPO/pulls/$number/requested_reviewers" -f "reviewers[]=$AUTHOR" > /dev/null || true
+          fi
+          gh api -X POST "repos/$REPO/issues/$PR_NUMBER/comments" \
+            -f "body=Drafted docs for this change: #$number" > /dev/null || true
+          echo "gotdocs draft: opened #$number for #$PR_NUMBER" >> "$GITHUB_STEP_SUMMARY"

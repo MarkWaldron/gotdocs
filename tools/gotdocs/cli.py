@@ -47,6 +47,7 @@ PROGRAM = "gotdocs"
 VERSION = "1"
 
 TYPE_TO_ROOT = {
+    "feature": "features",
     "doc": "docs",
     "runbook": "runbooks",
     "onboarding": "onboarding",
@@ -1397,6 +1398,8 @@ def _default_title(doc_type, doc_id):
     words = " ".join(word.capitalize() for word in doc_id.split("-"))
     if doc_type == "runbook":
         return "Runbook: %s" % (words,)
+    if doc_type == "feature":
+        return words
     if doc_type == "onboarding":
         return "Onboarding — %s" % (words,)
     if doc_type == "dependency":

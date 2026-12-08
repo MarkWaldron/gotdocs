@@ -48,17 +48,20 @@ tools/gotdocs/report.py
 OPTIONAL_FILES='scripts/uninstall-gotdocs.sh
 .gotdocs/README.md
 .gotdocs/schema.json
+.gotdocs/templates/feature.md
 .gotdocs/templates/doc.md
 .gotdocs/templates/runbook.md
 .gotdocs/templates/onboarding.md
 .gotdocs/templates/dependency.md
 .gotdocs/templates/decision.md
 .github/workflows/gotdocs.yml
+.github/workflows/gotdocs-draft.yml
 .claude/settings.json
 .claude/skills/gotdocs-update/SKILL.md
 .claude/skills/gotdocs-author/SKILL.md
 .claude/skills/gotdocs-audit/SKILL.md
-.claude/skills/gotdocs-install/SKILL.md'
+.claude/skills/gotdocs-install/SKILL.md
+.claude/skills/gotdocs-draft/SKILL.md'
 
 usage() {
     cat <<'USAGE'
@@ -310,7 +313,7 @@ else
     cat >"$CONFIG_FILE" <<'CONFIG'
 {
   "version": 1,
-  "roots": ["docs", "runbooks", "onboarding", "dependencies", "decisions"],
+  "roots": ["features", "docs", "runbooks", "onboarding", "dependencies", "decisions"],
   "enforce": { "pre_commit": "warn", "pre_push": "warn", "ci": "warn" },
   "ignore": [
     "**/node_modules/**", "**/.git/**", "**/dist/**", "**/build/**",

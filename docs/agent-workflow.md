@@ -2,14 +2,14 @@
 id: agent-workflow
 title: Agent Workflow — How Claude Uses Gotdocs
 type: doc
-summary: The index-first pattern a coding agent follows — read INDEX.md, open only relevant docs, use impacted and check --json, and the four skills that do the writing.
+summary: The index-first pattern a coding agent follows — read INDEX.md, open only relevant docs, use impacted and check --json, and the five skills that do the writing.
 covers:
   - .claude/skills/**
   - .claude/settings.json
 owners: ["@mark"]
 tags: [agents, claude, skills, tokens, workflow]
 status: current
-updated: 2026-08-15
+updated: 2026-12-08
 verified_at: 24024f5
 ---
 
@@ -158,7 +158,7 @@ The full `--json` contract, including every `kind` value, is in
 names, types and `kind` values do not change without a version bump, so an agent
 can depend on it rather than parsing human text.
 
-## The four skills
+## The five skills
 
 Installed at `.claude/skills/gotdocs-*/SKILL.md`. Each is a procedure, not a
 prompt — they exist so the agent does the boring, correct thing every time.
@@ -168,6 +168,7 @@ prompt — they exist so the agent does the boring, correct thing every time.
 | **gotdocs-update** | `check` reports stale docs; the pre-commit hook or the CI job fails; the `PostToolUse` reminder names docs; the user says "fix the stale docs" | Reads `check --json`, gets the real diff for each doc's `covers` paths, then edits or verifies each one individually. Built specifically to prevent blanket-verifying. |
 | **gotdocs-author** | "write a runbook for X", "document this service", "add an onboarding doc", or a gap found by the audit | Picks the type, scaffolds with `bin/gotdocs new`, fills the template to the format's quality bar, chooses narrow `covers`. One doc per subject. |
 | **gotdocs-audit** | "what documentation are we missing", "which docs are rotted", or as the seeding step after install | Read-only. Produces a ranked gap list: uncovered code areas, `covers` globs matching nothing (including entries that name a path inside a doc root, which are structurally inert), `draft`/`deprecated` docs — `accepted` is healthy for a decision record and is not a gap — docs whose `verified_at` is far behind HEAD, and known-pitfall areas with no runbook. Then offers to author the top few. |
+| **gotdocs-draft** | a feature pull request merged; the `gotdocs draft` workflow runs it unattended, or the user says "draft docs for PR 123" | Writes a plain-language `feature` page and a runbook with support triage first and on-call steps second, updates docs the merge made stale, and marks what it could not confirm as `TODO(confirm)`. See [auto-drafting.md](auto-drafting.md). |
 | **gotdocs-install** | "set up gotdocs in this repo", "make this repo keep its docs up to date" | Vendors the CLI, config, templates, hooks and CI workflow; picks roots/ignore/covers for that repo; migrates existing README/CONTRIBUTING/wiki exports into frontmatter rather than starting from zero. |
 
 `gotdocs-install` migrating existing prose matters more than it sounds. A repo

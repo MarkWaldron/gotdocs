@@ -45,7 +45,7 @@ __all__ = [
 INDEX_VERSION = 1
 MARKDOWN_SUFFIXES = (".md", ".markdown")
 
-DOC_TYPES = ("doc", "runbook", "onboarding", "dependency", "decision")
+DOC_TYPES = ("feature", "doc", "runbook", "onboarding", "dependency", "decision")
 DOC_STATUSES = ("current", "draft", "deprecated")
 REQUIRED_FIELDS = ("id", "title", "type", "summary", "covers", "status", "updated")
 

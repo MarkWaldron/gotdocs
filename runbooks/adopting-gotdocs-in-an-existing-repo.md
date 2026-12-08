@@ -10,7 +10,7 @@ covers:
 owners: ["@mark"]
 tags: [runbook, adoption, migration, rollout]
 status: current
-updated: 2026-10-04
+updated: 2026-12-08
 verified_at: c173369
 ---
 
@@ -95,11 +95,11 @@ Commit this. Nothing changes for anyone yet.
 
 ## Step 3 — set the roots to what you actually have
 
-Default roots are `docs`, `runbooks`, `onboarding`, `dependencies`. Adapt to the
-repo rather than reorganizing it:
+Default roots are `features`, `docs`, `runbooks`, `onboarding`, `dependencies`,
+`decisions`. Adapt to the repo rather than reorganizing it:
 
 ```json
-"roots": ["docs", "runbooks", "onboarding", "dependencies"]
+"roots": ["features", "docs", "runbooks", "onboarding", "dependencies", "decisions"]
 ```
 
 - If the repo already has `documentation/` or `adr/`, add it to `roots` instead of

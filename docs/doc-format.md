@@ -12,7 +12,7 @@ covers:
 owners: ["@mark"]
 tags: [frontmatter, reference, globs, yaml]
 status: current
-updated: 2026-08-15
+updated: 2026-12-08
 verified_at: 3d8b6cd
 ---
 
@@ -49,7 +49,7 @@ rather than copying by hand.
 | --- | --- | --- | --- |
 | `id` | yes | string | Unique repo-wide. Kebab-case, must match `[a-z0-9][a-z0-9-]*`, at most 64 chars. This is the handle used by `gotdocs verify <id>` and by every finding. |
 | `title` | yes | string | Human title, at most 120 chars. Carried in `index.json` and used by SSGs. `INDEX.md` lists the `id` and `summary` instead, to stay one line per doc. |
-| `type` | yes | enum | `doc` \| `runbook` \| `onboarding` \| `dependency`. Groups the index. |
+| `type` | yes | enum | `feature` \| `doc` \| `runbook` \| `onboarding` \| `dependency` \| `decision`. Groups the index. A `feature` page is written for support and product people; see [auto-drafting.md](auto-drafting.md). |
 | `summary` | yes | string | One sentence, at most `max_summary_chars` (default 200). This is the line an agent reads in `INDEX.md` when deciding whether to open the file. Write it so that decision is possible. |
 | `covers` | yes | list of globs | Repo-relative glob patterns naming the code this doc describes. Entries must be unique and must not start with `/` or `./`. May be an empty list. Drives everything. |
 | `status` | yes | enum | `current` \| `draft` \| `deprecated`. |

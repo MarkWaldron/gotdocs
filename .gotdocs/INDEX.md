@@ -4,11 +4,12 @@
 
 **Read this file first, then open only the docs you need.** One line per document, grouped by type. `covers` lists the code each document describes; changing a covered file makes that document impacted.
 
-25 documents under `docs/`, `runbooks/`, `onboarding/`, `dependencies/`, `decisions/`.
+26 documents under `features/`, `docs/`, `runbooks/`, `onboarding/`, `dependencies/`, `decisions/`.
 
 ## doc
 
-- **agent-workflow** - The index-first pattern a coding agent follows — read INDEX.md, open only relevant docs, use impacted and check --json, and the four skills that do the writing.  ·  `docs/agent-workflow.md`  ·  covers: `.claude/skills/**`, `.claude/settings.json`
+- **agent-workflow** - The index-first pattern a coding agent follows — read INDEX.md, open only relevant docs, use impacted and check --json, and the five skills that do the writing.  ·  `docs/agent-workflow.md`  ·  covers: `.claude/skills/**`, `.claude/settings.json`
+- **auto-drafting** - How a merged pull request becomes a docs pull request - the gotdocs-draft workflow, the skill Claude follows, the feature and runbook templates, setup, and what keeps it safe.  ·  `docs/auto-drafting.md`  ·  covers: `.github/workflows/gotdocs-draft.yml`, `.claude/skills/gotdocs-draft/**`, `.gotdocs/templates/feature.md`, `.gotdocs/templates/runbook.md`
 - **cli-reference** - Every gotdocs command, flag and exit code, plus the --json output shape that agents and CI depend on.  ·  `docs/cli-reference.md`  ·  covers: `tools/gotdocs/**`, `bin/gotdocs`
 - **decisions** - The ADR flow in gotdocs — how a record is numbered, linted and superseded, and how `gotdocs why` answers the bug-versus-intentional-tradeoff question from a symptom description.  ·  `docs/decisions.md`  ·  covers: `tools/gotdocs/decisions.py`, `.gotdocs/templates/decision.md`
 - **doc-debt** - Why warn mode needs a ledger, the JSONL format and its dedup and auto-resolve rules, the two CI jobs, and how to read DEBT.md. CI does not block unless enforce.ci is error.  ·  `docs/doc-debt.md`  ·  covers: `tools/gotdocs/debt.py`, `.github/workflows/gotdocs.yml`
